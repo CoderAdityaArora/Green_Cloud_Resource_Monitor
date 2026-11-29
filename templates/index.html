@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenCloud | Smart Resource Optimization & Energy Management</title>
+  
+  <!-- Modern Clean Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet & Favicon -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  <!-- Chart.js CDN for Modern Telemetry Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- TOP NAVIGATION BAR -->
+  <!-- ========================================================================= -->
+  <header class="navbar">
+    <div class="nav-container">
+      
+      <!-- Brand & Tagline -->
+      <div class="nav-brand">
+        <div class="brand-logo-wrap">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <path d="M12 12v5"/>
+            <path d="m9 14 3-3 3 3"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-title">Green<span>Cloud</span></div>
+          <div class="brand-tagline">Smarter Computing. Greener Tomorrow.</div>
+        </div>
+      </div>
+
+      <!-- Live Heartbeat & Telemetry Status -->
+      <div class="nav-status-badge">
+        <span class="pulse-indicator" id="livePulse"></span>
+        <span id="monitorStatusText">Live Monitoring</span>
+        <span class="status-divider">|</span>
+        <span class="last-sync" id="lastUpdatedTime">Updating...</span>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="nav-actions">
+        <!-- Start / Pause Monitoring -->
+        <button id="toggleMonitorBtn" class="btn btn-secondary" title="Pause or Resume metric polling">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="4" width="4" height="16"/>
+            <rect x="14" y="4" width="4" height="16"/>
+          </svg>
+          <span id="toggleMonitorLabel">Pause</span>
+        </button>
+
+        <!-- Refresh Instantly -->
+        <button id="refreshNowBtn" class="btn btn-secondary" title="Fetch latest metrics immediately">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M21 21v-5h-5"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+
+        <!-- Notification Center -->
+        <button id="notifSettingsBtn" class="btn btn-secondary" title="Browser notifications manager">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span>Alerts</span>
+          <span class="badge badge-subtle" id="notifBadge">Off</span>
+        </button>
+
+        <!-- Threshold Config -->
+        <button id="openConfigBtn" class="btn btn-secondary" title="Configure resource warning thresholds">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Thresholds</span>
+        </button>
+
+        <!-- Project Info -->
+        <button id="projectInfoBtn" class="btn btn-outline" title="About GreenCloud & AKTU mini-project compliance">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>About</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTAINER -->
+  <!-- ========================================================================= -->
+  <main class="dashboard-main">
+
+    <!-- Active Warning Alert Toast (if threshold breached) -->
+    <div id="liveAlertBanner" class="alert-banner hidden">
+      <div class="alert-banner-content">
+        <svg class="alert-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div class="alert-banner-text">
+          <strong id="alertBannerTitle">Resource Warning:</strong>
+          <span id="alertBannerMessage">Elevated load observed.</span>
+        </div>
+      </div>
+      <button class="alert-banner-close" id="dismissAlertBannerBtn">&times;</button>
+    </div>
+
+    <!-- Top Banner: Academic Introduction & System Summary -->
+    <div class="overview-header-strip">
+      <div class="header-strip-left">
+        <h1 class="page-title">System Resource & Energy Dashboard</h1>
+        <p class="page-subtitle">Real-time computational efficiency monitoring, thermal overhead tracking & rule-based green optimization.</p>
+      </div>
+      <div class="header-strip-meta">
+        <div class="meta-pill" id="platformNodePill">
+          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+          <span id="nodeName">Host System</span>
+        </div>
+        <div class="meta-pill">
+          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Uptime: <strong id="systemUptime">--</strong></span>
+        </div>
+        <div class="meta-pill" id="systemHealthPill">
+          <span class="health-dot health-healthy"></span>
+          <span id="systemHealthText">Status: Healthy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 1: GREEN SCORE HERO & HARDWARE OVERVIEW CARDS -->
+    <!-- ======================================================================= -->
+    <section class="metrics-grid">
+
+      <!-- MASTER CARD: GREEN SCORE GAUGE -->
+      <div class="card card-hero-score">
+        <div class="card-hero-head">
+          <div class="card-title-group">
+            <span class="card-badge-eco">Algorithmic Index</span>
+            <h2 class="card-title">Green Resource Score</h2>
+          </div>
+          <span class="score-status-tag" id="scoreRatingTag">Good</span>
+        </div>
+
+        <div class="score-body">
+          <!-- Circular SVG Radial Gauge -->
+          <div class="score-gauge-wrap">
+            <svg class="score-svg" viewBox="0 0 160 160">
+              <circle class="score-bg-ring" cx="80" cy="80" r="70" />
+              <circle class="score-meter-ring" id="scoreMeterRing" cx="80" cy="80" r="70" />
+            </svg>
+            <div class="score-center-text">
+              <span class="score-value" id="greenScoreVal">--</span>
+              <span class="score-max">/ 100</span>
+            </div>
+          </div>
+
+          <div class="score-meta-details">
+            <p class="score-summary-desc" id="scoreSummaryDesc">
+              Resource demand is optimal. System is operating efficiently with minimal computational overhead.
+            </p>
+
+            <div class="score-penalties-list">
+              <div class="penalty-tag" title="45% weight on CPU utilization">
+                <span class="penalty-label">CPU Load:</span>
+                <span class="penalty-val" id="penaltyCpu">-0.0</span>
+              </div>
+              <div class="penalty-tag" title="35% weight on RAM utilization">
+                <span class="penalty-label">RAM Load:</span>
+                <span class="penalty-val" id="penaltyRam">-0.0</span>
+              </div>
+              <div class="penalty-tag" title="20% weight on Disk capacity">
+                <span class="penalty-label">Disk Load:</span>
+                <span class="penalty-val" id="penaltyDisk">-0.0</span>
+              </div>
+            </div>
+
+            <!-- Transparency Disclaimer Accordion -->
+            <div class="score-disclosure">
+              <button class="disclosure-toggle" id="toggleScoreFormulaBtn" type="button">
+                <span>View Formula & Academic Methodology</span>
+                <svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="disclosure-content hidden" id="scoreFormulaContent">
+                <p><strong>Estimated Resource-Efficiency Index:</strong></p>
+                <code>Score = 100 - (0.45 &times; CPU% + 0.35 &times; RAM% + 0.20 &times; Disk%) - BatteryPenalty</code>
+                <p class="disclosure-note">
+                  &bull; <strong>Resource vs Power:</strong> High CPU/RAM load prevents cores from entering deep low-power sleep states (C-states).<br>
+                  &bull; <strong>Compliance Note:</strong> This index evaluates hardware workload efficiency. It does <em>not</em> claim to measure electrical power (Watts/kWh) directly without physical IoT CT clamps or smart plug sensors.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- HARDWARE CARD: CPU USAGE -->
+      <div class="card metric-card" id="cardCpu">
+        <div class="metric-card-head">
+          <div class="metric-title-group">
+            <div class="metric-icon-box icon-cpu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+            </div>
+            <div>
+              <h3 class="metric-label">CPU Utilization</h3>
+              <span class="metric-subtext" id="cpuCoresLabel">-- Cores</span>
+            </div>
+          </div>
+          <span class="badge" id="cpuStatusBadge">Healthy</span>
+        </div>
+
+        <div class="metric-card-value-row">
+          <span class="metric-primary-value" id="cpuUsageVal">0.0%</span>
+          <span class="metric-secondary-value" id="cpuFreqVal">-- GHz</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar progress-cpu" id="cpuProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="metric-footer-row">
+          <span>Threshold: <strong id="cpuThresholdLabel">80%</strong></span>
+          <span id="cpuLoadDesc">Normal compute cycles</span>
+        </div>
+      </div>
+
+      <!-- HARDWARE CARD: RAM USAGE -->
+      <div class="card metric-card" id="cardRam">
+        <div class="metric-card-head">
+          <div class="metric-title-group">
+            <div class="metric-icon-box icon-ram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h20v12H2z"/><path d="M6 10v4"/><path d="M10 10v4"/><path d="M14 10v4"/><path d="M18 10v4"/></svg>
+            </div>
+            <div>
+              <h3 class="metric-label">Memory (RAM)</h3>
+              <span class="metric-subtext" id="ramTotalLabel">Total: -- GB</span>
+            </div>
+          </div>
+          <span class="badge" id="ramStatusBadge">Healthy</span>
+        </div>
+
+        <div class="metric-card-value-row">
+          <span class="metric-primary-value" id="ramUsageVal">0.0%</span>
+          <span class="metric-secondary-value" id="ramUsedVal">-- / -- GB</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar progress-ram" id="ramProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="metric-footer-row">
+          <span>Available: <strong id="ramAvailableVal">-- GB</strong></span>
+          <span>Threshold: <strong id="ramThresholdLabel">85%</strong></span>
+        </div>
+      </div>
+
+      <!-- HARDWARE CARD: DISK USAGE -->
+      <div class="card metric-card" id="cardDisk">
+        <div class="metric-card-head">
+          <div class="metric-title-group">
+            <div class="metric-icon-box icon-disk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>
+            </div>
+            <div>
+              <h3 class="metric-label">Disk Storage</h3>
+              <span class="metric-subtext" id="diskMountLabel">Primary Drive</span>
+            </div>
+          </div>
+          <span class="badge" id="diskStatusBadge">Healthy</span>
+        </div>
+
+        <div class="metric-card-value-row">
+          <span class="metric-primary-value" id="diskUsageVal">0.0%</span>
+          <span class="metric-secondary-value" id="diskUsedVal">-- / -- GB</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar progress-disk" id="diskProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="metric-footer-row">
+          <span>Free: <strong id="diskFreeVal">-- GB</strong></span>
+          <span>Threshold: <strong id="diskThresholdLabel">90%</strong></span>
+        </div>
+      </div>
+
+      <!-- HARDWARE CARD: BATTERY / POWER -->
+      <div class="card metric-card" id="cardBattery">
+        <div class="metric-card-head">
+          <div class="metric-title-group">
+            <div class="metric-icon-box icon-battery">
+              <svg id="batteryIconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/></svg>
+            </div>
+            <div>
+              <h3 class="metric-label">Power & Battery</h3>
+              <span class="metric-subtext" id="batteryTypeLabel">Power Source</span>
+            </div>
+          </div>
+          <span class="badge" id="batteryStatusBadge">Active</span>
+        </div>
+
+        <div class="metric-card-value-row">
+          <span class="metric-primary-value" id="batteryUsageVal">--%</span>
+          <span class="metric-secondary-value" id="batteryPowerSource">Detecting...</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-bar progress-battery" id="batteryProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="metric-footer-row">
+          <span id="batteryEstTime">Estimated: N/A</span>
+          <span>Threshold: <strong id="batteryThresholdLabel">20%</strong></span>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 2: CHARTS & TELEMETRY VISUALIZATION -->
+    <!-- ======================================================================= -->
+    <section class="charts-section-grid">
+
+      <!-- CHART 1: Real-time CPU & RAM Timeline -->
+      <div class="card chart-card-wide">
+        <div class="chart-head">
+          <div>
+            <h3 class="card-title">Real-Time Resource Telemetry</h3>
+            <p class="chart-subtitle">Live CPU and RAM utilization over time (bounded history window)</p>
+          </div>
+          <div class="chart-legend-custom">
+            <span class="legend-item"><span class="legend-dot dot-cpu"></span> CPU Usage (%)</span>
+            <span class="legend-item"><span class="legend-dot dot-ram"></span> RAM Usage (%)</span>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+
+      <!-- CHART 2: Disk Breakdown & Efficiency Gauge -->
+      <div class="card chart-card-side">
+        <div class="chart-head">
+          <div>
+            <h3 class="card-title">Storage Allocation</h3>
+            <p class="chart-subtitle">Drive partition distribution</p>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap doughnut-wrap">
+          <canvas id="diskChart"></canvas>
+        </div>
+        <div class="disk-legend-metrics">
+          <div class="disk-legend-row">
+            <span class="disk-chip chip-used"></span>
+            <span>Used Storage:</span>
+            <strong id="diskLegendUsed">-- GB</strong>
+          </div>
+          <div class="disk-legend-row">
+            <span class="disk-chip chip-free"></span>
+            <span>Available Free:</span>
+            <strong id="diskLegendFree">-- GB</strong>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 3: RECOMMENDATIONS & SAFE PROCESS MONITOR -->
+    <!-- ======================================================================= -->
+    <section class="split-section-grid">
+
+      <!-- Dynamic Recommendations Panel -->
+      <div class="card">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <div class="panel-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/></svg>
+            </div>
+            <div>
+              <h3 class="card-title">Energy-Saving Recommendations</h3>
+              <p class="panel-subtitle">Rule-based computational optimization suggestions</p>
+            </div>
+          </div>
+          <span class="badge badge-subtle" id="recsCountBadge">0 Tips</span>
+        </div>
+
+        <div class="recommendations-container" id="recommendationsList">
+          <div class="loading-state">
+            <span class="spinner"></span>
+            <span>Evaluating system telemetry rules...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safe Process Monitor (Read-Only) -->
+      <div class="card">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <div class="panel-icon-wrap icon-procs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
+            </div>
+            <div>
+              <h3 class="card-title">Top Active Processes</h3>
+              <p class="panel-subtitle">Read-only workload transparency &bull; Safe audit only</p>
+            </div>
+          </div>
+          <span class="badge badge-info">Read-Only</span>
+        </div>
+
+        <div class="process-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Application Name</th>
+                <th>CPU %</th>
+                <th>RAM %</th>
+              </tr>
+            </thead>
+            <tbody id="processTableBody">
+              <tr>
+                <td colspan="4" class="text-center py-4">Reading running process table...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          <em>* GreenCloud provides transparent telemetry. It does not terminate or interrupt active system processes.</em>
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 4: RECENT ACTIVITY & ALERTS LOG -->
+    <!-- ======================================================================= -->
+    <section class="card mb-6">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <div class="panel-icon-wrap icon-alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4"/><path d="M12 16h.01"/><circle cx="12" cy="12" r="10"/></svg>
+          </div>
+          <div>
+            <h3 class="card-title">Recent Alerts & Monitoring Activity</h3>
+            <p class="panel-subtitle">Persistent SQLite audit trail of threshold events and health checks</p>
+          </div>
+        </div>
+        <div class="panel-actions-group">
+          <!-- Demo Trigger Button for Mini-Project Presentation -->
+          <button id="triggerDemoAlertBtn" class="btn btn-sm btn-outline" title="Simulate a threshold warning event to test alerts and notifications on demand">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Simulate Demo Alert</span>
+          </button>
+          <button id="clearAlertsBtn" class="btn btn-sm btn-secondary" title="Clear saved alert logs">
+            <span>Clear Log</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="alerts-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Severity</th>
+              <th>Resource</th>
+              <th>Observed</th>
+              <th>Threshold</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody">
+            <tr>
+              <td colspan="6" class="text-center py-4">No recent threshold alerts recorded. System running smoothly.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 5: FUTURE SCOPE - MULTI-COMPUTER MONITORING (150 LAB PCS) -->
+    <!-- ======================================================================= -->
+    <section class="card future-scope-card">
+      <div class="future-scope-banner">
+        <span class="future-tag">Architecture Roadmap</span>
+        <h2 class="future-title">Future Scope: Multi-Computer Energy Monitoring for College Labs (150+ Nodes)</h2>
+        <p class="future-desc">
+          Designed with modularity to expand from single-workstation telemetry to centralized campus laboratory management.
+          An authorized Head of Department (HOD) or IT Administrator will be able to audit total lab power efficiency across 150 student workstations in real time.
+        </p>
+      </div>
+
+      <div class="future-architecture-grid">
+        <div class="future-step-card">
+          <div class="future-step-num">01</div>
+          <h4 class="future-step-title">Lightweight Python Agent</h4>
+          <p class="future-step-text">
+            A standalone <code>greencloud-agent.py</code> daemon deployed on each of the 150 lab machines gathers localized <code>psutil</code> metrics in the background with near-zero CPU footprint (&lt;0.2%).
+          </p>
+        </div>
+
+        <div class="future-step-card">
+          <div class="future-step-num">02</div>
+          <h4 class="future-step-title">Campus LAN Telemetry</h4>
+          <p class="future-step-text">
+            Agents transmit compressed JSON telemetry packets over college intranet via HTTP REST or MQTT to the central GreenCloud Flask aggregator server at 30-second heartbeats.
+          </p>
+        </div>
+
+        <div class="future-step-card">
+          <div class="future-step-num">03</div>
+          <h4 class="future-step-title">HOD Centralized Dashboard</h4>
+          <p class="future-step-text">
+            Lab administrators access a multi-system grid dashboard displaying lab-wide energy scores, idle machines left running after practical sessions, and automated scheduled shutdown policies.
+          </p>
+        </div>
+
+        <div class="future-step-card">
+          <div class="future-step-num">04</div>
+          <h4 class="future-step-title">Hardware IoT Sensors (Optional)</h4>
+          <p class="future-step-text">
+            Future hardware integration with ESP32-based CT current clamps and smart energy meters to correlate computational workload with physical AC wattage draw (kWh).
+          </p>
+        </div>
+      </div>
+      
+      <div class="future-prototype-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span><strong>Prototype Clarification:</strong> The current working software monitors the active workstation running this Flask application. The multi-computer architecture is documented above as planned college project extension.</span>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: THRESHOLD CONFIGURATION -->
+  <!-- ========================================================================= -->
+  <div class="modal-backdrop hidden" id="configModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <h3 class="modal-title">Configure Warning Thresholds</h3>
+            <p class="modal-subtitle">Adjust criteria for alerts and energy-saving recommendations</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeConfigModalBtn">&times;</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="inputCpuThreshold">CPU Warning Threshold (%)</label>
+            <span class="range-value" id="valCpuThreshold">80%</span>
+          </div>
+          <input type="range" id="inputCpuThreshold" min="30" max="95" step="5" value="80">
+          <span class="form-hint">Triggers alerts and eco tips when processor load exceeds this limit.</span>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="inputRamThreshold">RAM Warning Threshold (%)</label>
+            <span class="range-value" id="valRamThreshold">85%</span>
+          </div>
+          <input type="range" id="inputRamThreshold" min="40" max="98" step="5" value="85">
+          <span class="form-hint">Triggers memory leak warnings and paging reduction advice.</span>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="inputDiskThreshold">Disk Usage Warning Threshold (%)</label>
+            <span class="range-value" id="valDiskThreshold">90%</span>
+          </div>
+          <input type="range" id="inputDiskThreshold" min="50" max="98" step="5" value="90">
+          <span class="form-hint">Warns when primary partition storage exceeds safety headroom.</span>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="inputBatteryThreshold">Battery Low Threshold (%)</label>
+            <span class="range-value" id="valBatteryThreshold">20%</span>
+          </div>
+          <input type="range" id="inputBatteryThreshold" min="10" max="40" step="5" value="20">
+          <span class="form-hint">Activates power-saving prompts when laptop is unplugged.</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="resetDefaultsBtn">Reset Defaults</button>
+          <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save & Apply</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: NOTIFICATIONS MANAGER -->
+  <!-- ========================================================================= -->
+  <div class="modal-backdrop hidden" id="notifModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-wrap icon-alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </div>
+          <div>
+            <h3 class="modal-title">Browser Notification Settings</h3>
+            <p class="modal-subtitle">Web Notification API integration with anti-spam cooldown</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeNotifModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <div class="notif-status-card">
+          <div class="notif-status-left">
+            <div class="status-indicator-dot" id="notifPermissionDot"></div>
+            <div>
+              <div class="notif-permission-title">Permission Status: <strong id="notifPermissionStatus">Default</strong></div>
+              <p class="notif-permission-desc" id="notifPermissionDesc">Browser permission is required to deliver desktop alerts.</p>
+            </div>
+          </div>
+          <button id="requestPermissionBtn" class="btn btn-sm btn-primary">Enable Notifications</button>
+        </div>
+
+        <div class="form-group mt-4">
+          <label class="toggle-control-label">
+            <input type="checkbox" id="toggleNotificationsActive" checked>
+            <span class="toggle-slider"></span>
+            <span>Enable background threshold notifications</span>
+          </label>
+          <span class="form-hint">Checks warning rules every 5 minutes. Sends native desktop notifications if thresholds remain breached.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Notification Cooldown & Anti-Spam Protection</label>
+          <p class="form-hint text-muted">
+            To prevent notification fatigue, repeated notifications for the same ongoing warning are throttled to a minimum interval of 5 minutes (300s).
+          </p>
+        </div>
+
+        <div class="test-notif-box">
+          <div>
+            <strong>Test Desktop Notification</strong>
+            <p class="text-sm text-muted">Send a demonstration desktop alert immediately to verify browser compatibility.</p>
+          </div>
+          <button id="sendTestNotifBtn" class="btn btn-outline btn-sm">Send Test Alert</button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="closeNotifModalBtn2">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: ACADEMIC PROJECT INFO & COMPLIANCE -->
+  <!-- ========================================================================= -->
+  <div class="modal-backdrop hidden" id="projectModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </div>
+          <div>
+            <h3 class="modal-title">About GreenCloud Mini-Project</h3>
+            <p class="modal-subtitle">AKTU 2nd-Year Mini-Project &bull; Computer Science & Engineering</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeProjectModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body academic-modal-content">
+        <h4>1. Project Overview</h4>
+        <p>
+          <strong>GreenCloud</strong> is a practical Green Computing application developed for resource optimization and energy awareness.
+          It continuously monitors computational loads (CPU, RAM, Disk, Power), translates raw metrics into an intuitive <strong>Green Resource Score (0-100)</strong>,
+          and generates rule-based suggestions to curb unnecessary computational energy drain.
+        </p>
+
+        <h4>2. Technology Architecture</h4>
+        <ul>
+          <li><strong>Backend:</strong> Python 3 with Flask lightweight WSGI framework.</li>
+          <li><strong>Telemetry Engine:</strong> <code>psutil</code> for native OS kernel hardware metrics.</li>
+          <li><strong>Data Persistence:</strong> SQLite embedded database for audit history and alerts.</li>
+          <li><strong>Frontend:</strong> Responsive HTML5, CSS3 with green-computing design system, and Vanilla JavaScript.</li>
+          <li><strong>Data Visualization:</strong> Chart.js 4 for real-time spline graphs and storage doughnut diagrams.</li>
+          <li><strong>Alerting:</strong> Native HTML5 Web Notification API.</li>
+        </ul>
+
+        <h4>3. Honest Measurement & Academic Compliance</h4>
+        <p>
+          In accordance with strict academic guidelines:
+        </p>
+        <ul>
+          <li><strong>No False Wattage Claims:</strong> Direct electrical consumption in Watts or kWh requires physical CT current sensors or smart meters. GreenCloud clearly identifies its Green Score as an <em>algorithmic resource-efficiency index</em> based on hardware load.</li>
+          <li><strong>No Artificial Black Boxes:</strong> All recommendations are derived from deterministic, transparent rule-based logic rather than uncalibrated "AI/ML predictions".</li>
+          <li><strong>Safe Telemetry:</strong> GreenCloud is purely non-destructive and does not terminate processes or alter operating system kernel settings.</li>
+        </ul>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="closeProjectModalBtn2">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================================= -->
+  <footer class="dashboard-footer">
+    <div class="footer-container">
+      <div class="footer-left">
+        <strong>GreenCloud</strong> &bull; Smart Resource Optimization & Energy Management System
+        <span class="footer-tagline">&ldquo;Smarter Computing. Greener Tomorrow.&rdquo;</span>
+      </div>
+      <div class="footer-right">
+        <span>AKTU 2nd-Year Mini-Project</span> &bull; 
+        <span>Python &bull; Flask &bull; psutil &bull; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dashboard JavaScript Controller -->
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
